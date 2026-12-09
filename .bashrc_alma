@@ -1,0 +1,50 @@
+# ~/.bashrc
+
+# Globalne ustawienia systemu (RHEL/Alma)
+if [ -f /etc/bashrc ]; then
+    . /etc/bashrc
+fi
+
+# Dalej tylko dla powłok interaktywnych
+case $- in
+    *i*) ;;
+      *) return;;
+esac
+
+# PATH użytkownika
+if ! [[ "$PATH" =~ "$HOME/.local/bin:$HOME/bin:" ]]; then
+    PATH="$HOME/.local/bin:$HOME/bin:$PATH"
+fi
+export PATH
+
+# Historia
+HISTCONTROL=ignoreboth:erasedups
+HISTSIZE=10000
+HISTFILESIZE=20000
+HISTTIMEFORMAT='%F %T '
+shopt -s histappend
+shopt -s checkwinsize
+
+# Aliasy
+alias ls='ls --color=auto'
+alias grep='grep --color=auto'
+alias ll='ls -alF'
+alias la='ls -A'
+alias l='ls -CF'
+
+[ -f ~/.bash_aliases ] && . ~/.bash_aliases
+
+# uv
+[ -f "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"
+command -v uv >/dev/null 2>&1 && eval "$(uv generate-shell-completion bash)"
+
+# Prompt z gałęzią gita
+GIT_PROMPT=/usr/share/git-core/contrib/completion/git-prompt.sh
+if [ -f "$GIT_PROMPT" ]; then
+    . "$GIT_PROMPT"
+    GIT_PS1_SHOWDIRTYSTATE=1   # * przy niezacommitowanych zmianach
+    PS1='\[\e[32m\]\u@\h\[\e[0m\]:\[\e[34m\]\w\[\e[33m\]$(__git_ps1 " (%s)")\[\e[0m\]\$ '
+else
+    PS1='\[\e[32m\]\u@\h\[\e[0m\]:\[\e[34m\]\w\[\e[0m\]\$ '
+fi
+unset GIT_PROMPT
